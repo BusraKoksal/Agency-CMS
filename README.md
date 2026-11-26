@@ -1,145 +1,97 @@
-# Özel Ajans İçerik Yönetim Sistemi (CMS)
+# Agency CMS
 
-Dijital ajanslar, ajans projeleri ve freelancerlar için sıfırdan saf **PHP**, **MySQL (PDO)** ve **Bootstrap 5** kullanılarak geliştirilmiş, hafif, güvenli ve özel bir İçerik Yönetim Sistemi (CMS). Bu proje; temel web geliştirme prensiplerini, backend güvenliğini ve veritabanı yönetimini en iyi pratiklerle öğrenmek ve sergilemek amacıyla inşa edilmiştir.
+PHP ve MySQL ile yazılmış, küçük bir ajans sitesi ve yönetim paneli. Admin panelinden "hizmet kartları" eklenir, düzenlenir ve silinir; aktif kartlar ana sayfada otomatik listelenir.
 
-##  Özellikler
+Bu proje, PHP ve PDO ile temel web geliştirme mantığını (oturum, form, CRUD, dosya yükleme) öğrenmek için hazırlanmış bir öğrenme projesidir. Üretim ortamı için tasarlanmamıştır.
 
-*  **Güvenli Kimlik Doğrulama & Oturum Yönetimi:**
+## Şu an çalışanlar
 
-  * PHP'nin yerel `password_hash()` (Bcrypt) algoritması ile güvenli şifreleme.
+- **Ana sayfa (`index.php`):** Aktif hizmet kartlarını veritabanından çeker ve gösterir.
+- **Giriş / çıkış:** `login.php` kullanıcı adı ve şifreyi kontrol eder (`password_verify`), `logout.php` oturumu sonlandırır.
+- **Admin paneli:** Kartları listeler, ekler, düzenler ve siler.
+- **Görsel yükleme:** Kart görseli şu an yalnızca **düzenleme** sayfasından yüklenir (JPG, JPEG, PNG, WEBP).
+- **Korumalı sayfalar:** `admin/auth.php` dosyası, oturum yoksa giriş sayfasına yönlendirir. Sayfalara `require_once` ile eklenir.
+- **Güvenlik:** Sorgular PDO prepared statement ile çalışır, ekrana basılan veriler `htmlspecialchars` ile temizlenir.
 
-  * Oturum tabanlı yetkilendirme katmanı (`auth.php` middleware) ile korumalı admin sayfaları.
+## Teknolojiler
 
-  * Güvenli oturum sonlandırma (Logout) akışı.
+- PHP 8.x (kütüphanesiz, prosedürel)
+- MySQL / MariaDB (PDO)
+- HTML, Bootstrap 5.3 (CDN)
+- Geliştirme ortamı: Laragon
 
-*  **Dinamik İçerik Yönetimi (Full CRUD):**
-
-  * Hizmet kartları oluşturma, listeleme, güncelleme ve silme işlemleri.
-
-  * Sunucu tabanlı dinamik görsel yükleme ve yönetim sistemi.
-
-*  **Güvenlik Odaklı Mimari:**
-
-  * SQL Injection açıklarını önlemek için **PDO Prepared Statements** kullanımı.
-
-  * XSS (Cross-Site Scripting) saldırılarına karşı `htmlspecialchars()` ile veri süzme.
-
-  * Yönetim paneli ve genel ziyaretçi alanının net bir şekilde ayrılması.
-
-##  Kullanılan Teknolojiler
-
-* **Backend:** PHP 8.x (Native / Fonksiyonel & Nesne Yönelimli hibrit yapı)
-
-* **Veritabanı:** MySQL (PDO Sürücüsü)
-
-* **Frontend:** HTML5, CSS3, Bootstrap 5.3
-
-* **Geliştirme Ortamı:** Laragon / XAMPP, HeidiSQL
-
-* **Sürüm Kontrolü:** Git & GitHub
-
-##  Proje Yapısı
+## Klasör yapısı
 
 ```
-my-agency-cms/
-├── admin/                  # Admin Kontrol Paneli
-│   ├── auth.php            # Sayfa koruması için oturum ara katmanı
-│   ├── card-add.php        # Hizmet kartı ekleme formu
-│   ├── card-delete.php     # Hizmet kartı silme betiği
-│   ├── card-edit.php       # Hizmet kartı düzenleme formu
-│   ├── index.php           # Admin paneli (Kart listeleme ve yönetimi)
-│   ├── login.php           # Güvenli giriş arayüzü
-│   └── logout.php          # Oturum kapatma betiği
-├── config/
-│   └── db.php              # PDO Veritabanı Bağlantı Dosyası
-├── uploads/                # Yüklenen görsellerin depolandığı klasör
-├── index.php               # Ana sayfa (Ön yüz)
-├── .gitignore              # Git takip dışı bırakılacak dosyalar
-└── README.md               # Proje Dokümantasyonu
-
+admin/
+  auth.php          Oturum kontrolü (giriş yoksa login.php'ye yönlendirir)
+  login.php         Giriş formu
+  logout.php        Oturumu kapatır
+  index.php         Kart listesi
+  card-add.php      Kart ekleme
+  card-edit.php     Kart düzenleme ve görsel yükleme
+  card-delete.php   Kart silme
+config/
+  db.php            PDO veritabanı bağlantısı
+uploads/            Yüklenen görseller
+index.php           Ana sayfa
 ```
 
-##  Kurulum ve Yerel Çalıştırma
+## Kurulum
 
-### 1. Gereksinimler
+1. Projeyi indirin ve yerel sunucunun (Laragon, XAMPP) web klasörüne koyun:
 
-* PHP 8.0 veya üzeri
+   ```
+   git clone https://github.com/BusraKoksal/Agency-CMS.git
+   ```
 
-* MySQL / MariaDB Sunucusu
+2. `my_agency_db` adında bir veritabanı oluşturun ve tabloları ekleyin:
 
-* Yerel Sunucu (Laragon, XAMPP vb.)
+   ```sql
+   CREATE TABLE IF NOT EXISTS `cards` (
+     `id` INT AUTO_INCREMENT PRIMARY KEY,
+     `title` VARCHAR(255) NOT NULL,
+     `description` TEXT NOT NULL,
+     `image` VARCHAR(255) DEFAULT NULL,
+     `button_text` VARCHAR(100) DEFAULT 'Detayları İncele',
+     `button_link` VARCHAR(255) DEFAULT '#',
+     `is_active` TINYINT(1) DEFAULT 1,
+     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-### 2. Projeyi Klonlayın
+   CREATE TABLE IF NOT EXISTS `users` (
+     `id` INT AUTO_INCREMENT PRIMARY KEY,
+     `username` VARCHAR(50) NOT NULL UNIQUE,
+     `password` VARCHAR(255) NOT NULL,
+     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+   ```
 
-```
-git clone https://github.com/BusraKoksal/Agency-CMS.git
-cd my-agency-cms
+3. Kendi admin kullanıcınızı oluşturun. Önce şifrenin hash'ini üretin:
 
-```
+   ```
+   php -r "echo password_hash('KENDI_SIFRENIZ', PASSWORD_DEFAULT);"
+   ```
 
-### 3. Veritabanı Yapılandırması
+   Çıkan değeri veritabanına ekleyin:
 
-1. HeidiSQL veya phpMyAdmin üzerinden `my_agency_db` adında bir veritabanı oluşturun.
+   ```sql
+   INSERT INTO users (username, password) VALUES ('admin', 'BURAYA_HASH');
+   ```
 
-2. Aşağıdaki SQL sorgularını çalıştırarak gerekli tabloları ve varsayılan admin hesabını oluşturun:
+4. `config/db.php` içindeki bağlantı bilgilerini kendi ortamınıza göre düzenleyin (Laragon'da varsayılan kullanıcı `root`, şifre boştur).
 
-```
-CREATE TABLE IF NOT EXISTS `cards` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `title` VARCHAR(255) NOT NULL,
-  `description` TEXT NOT NULL,
-  `image` VARCHAR(255) DEFAULT NULL,
-  `button_text` VARCHAR(100) DEFAULT 'Detayları İncele',
-  `button_link` VARCHAR(255) DEFAULT '#',
-  `is_active` TINYINT(1) DEFAULT 1,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+5. Tarayıcıdan `http://localhost/Agency-CMS/` (ana sayfa) ve `http://localhost/Agency-CMS/admin/login.php` (yönetim paneli) adreslerini açın.
 
-CREATE TABLE IF NOT EXISTS `users` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `username` VARCHAR(50) NOT NULL UNIQUE,
-  `password` VARCHAR(255) NOT NULL,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+## Bilinen eksikler ve yapılacaklar
 
--- Varsayılan Admin Hesabı (Kullanıcı Adı: admin | Şifre: admin123)
-INSERT INTO `users` (`username`, `password`) VALUES
-('admin', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHe1g.A.82S8x2.iR.aW9vNqD0XbL4f.eq');
+Proje geliştirilmeye devam ediyor. Şu an bilinen eksikler:
 
-```
-
-3. `config/db.php` dosyasını oluşturarak veritabanı bilgilerinizi girin:
-
-```
-<?php
-$host = 'localhost';
-$dbname = 'my_agency_db';
-$username = 'root';
-$password = ''; // Kendi veritabanı şifreniz
-
-try {
-    $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Veritabanı bağlantı hatası: " . $e->getMessage());
-}
-
-```
-
-##  Geliştirme Yol Haritası (Roadmap)
-
-* \[x\] Hizmet Kartları için Tam CRUD İşlemleri ve Görsel Yükleme
-
-* \[x\] Bcrypt Kimlik Doğrulama ve Oturum Middleware Yapısı
-
-* \[ \] 1. Ön Yüzü (Front-End) Dinamik Hale Getirmek (`index.php` kart entegrasyonu)
-
-* \[ \] 2. İletişim / Teklif Alma Formu ve Veritabanı Kaydı (`messages` tablosu & admin paneli)
-
-* \[ \] 3. Ek Güvenlik Katmanı: CSRF Token Koruması
-
-* \[ \] 4. Veri Tabloları için Sayfalama (Pagination) Desteği
-
-##  Lisans
-
-Bu proje açık kaynaklıdır ve [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+- [ ] `card-delete.php` sayfasına oturum kontrolü eklenecek
+- [ ] Kart ekleme formuna görsel yükleme alanı eklenecek
+- [ ] Yüklenen dosyalar için uzantı kontrolünün yanında dosya türü (MIME) kontrolü eklenecek
+- [ ] Giriş sonrası oturum kimliği yenilenecek (`session_regenerate_id`)
+- [ ] Silme işlemi GET yerine POST ile yapılacak, kart silinince görsel dosyası da silinecek
+- [ ] CSRF koruması
+- [ ] İletişim / teklif formu ve sayfalama
+- [ ] `.gitignore` ve lisans dosyası
